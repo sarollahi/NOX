@@ -49,6 +49,10 @@ DDirect — 1 wire to the pad SShared — splice / bus strip / rail ○Optional 
 
 ## What changed
 
+13 Dec 2026 · nRF24 CSN pull-up
+
+- **10 kΩ from nRF24 CSN (PA9) to 3V3.** Without it CSN floats whenever the firmware isn't driving it, and the nRF24 can talk over the SD card on MISO. See the nRF24 section below.
+
 2 Nov 2026 · now matches the case build
 
 - **Pad rows corrected.** The top row starts with two GND pads (G G 3V3 3V3 …) and the bottom row ends in a GND pad. The old map showed one and none, so every top-row pad from 3V3 on was one place off. Pads are now numbered from the USB end, the same numbers the case's wire list uses.
@@ -316,6 +320,7 @@ hard-wired · through its breakout adapter
 | CE | enable | PE4 | MCU pad E4 |
 | IRQ | unused | — | leave open |
 
+- **CSN pull-up:** solder 10 kΩ from CSN (PA9) to 3V3. Most PA+LNA adapters have none, so CSN floats whenever the firmware isn't driving it: during reset, while flashing over DFU, and on firmware older than the fix in PR #5. A floating CSN can leave the nRF24 selected, and it then drives MISO over the SD card, CC1101 and NFC. The SD card shows it first: with a card in, boot stalls for about a minute and every SD access is slow.
 - **Power:** this adapter takes 3.3 V, so VCC goes to the 3V3 rail. The PA+LNA draws current spikes on transmit; if it drops packets, solder a 10–100 µF capacitor across VCC and GND at the module.
 - **Firmware:** the nRF24 pins (CSN on PA9, CE on PE4) are set in the firmware, so wiring alone isn't enough. The board must run the NOX build, not stock Unleashed.
 - **Sharing:** it runs alongside SubGHz on the shared bus but not at the same moment. It can't run while Wiegand-emulate is active (PA9 is shared).
